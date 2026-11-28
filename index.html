@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#030712" id="meta-theme">
+    <title>FF Panels</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231447e6'/%3E%3Ctext x='16' y='21.5' font-family='Arial,sans-serif' font-weight='700' font-size='14' text-anchor='middle' fill='%23ffffff'%3EFF%3C/text%3E%3C/svg%3E">
+    <!-- thème et mode allégé avant le premier affichage (fichier séparé : la CSP n'autorise que les scripts du serveur) -->
+    <script src="/static/boot.js?v=1793119347"></script>
+    <link rel="preload" href="/static/LINESeedSansTH_Rg.woff2?v=1" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/static/app.css?v=1793119347">
+    <link rel="stylesheet" href="/static/app-pro.css?v=1793119347">
+    <link rel="stylesheet" href="/static/app-ff.css?v=1793119347">
+    <link rel="stylesheet" href="/static/app-flow.css?v=1793119347">
+</head>
+<body>
+    <!-- Chargement initial -->
+    <div id="boot" class="boot"><div class="logo-mark">FF</div><div class="boot-bar"><span></span></div><p id="boot-msg" class="boot-msg" role="status" hidden></p></div>
+
+    <!-- Connexion / inscription -->
+    <section id="login-view" class="auth" hidden>
+        <div class="auth-hero">
+            <div class="auth-brand"><div class="logo-mark">FF</div><b class="site-name">FF Panels</b></div>
+            <h1 class="auth-title" id="auth-tagline">ระบบเพิ่มเลเวล Free Fire อัตโนมัติ</h1>
+            <ul class="auth-points">
+                <li><span class="ap-ic" data-ic="users"></span>เล่นหลายบัญชีพร้อมกัน ไม่ต้องเปิดเกมเอง</li>
+                <li><span class="ap-ic" data-ic="activity"></span>ดูเลเวล EXP และแมตช์แบบเรียลไทม์</li>
+                <li><span class="ap-ic" data-ic="wallet"></span>ซื้อแพ็กเกจและต่ออายุได้เอง จ่ายผ่าน QR ได้แพ็กเกจทันที</li>
+            </ul>
+        </div>
+        <div class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-maint" id="auth-maint" role="status" hidden></div>
+                <div class="auth-tabs" role="tablist" aria-label="เข้าสู่ระบบหรือสมัครสมาชิก">
+                    <button type="button" role="tab" id="tab-login" aria-controls="login-form" aria-selected="true" data-auth-tab="login">เข้าสู่ระบบ</button>
+                    <button type="button" role="tab" id="tab-register" aria-controls="register-form" aria-selected="false" data-auth-tab="register">สมัครสมาชิก</button>
+                </div>
+                <form id="login-form" class="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+                    <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></label>
+                    <label>รหัสผ่าน<span class="pw-field"><input name="password" type="password" autocomplete="current-password" required>
+                        <button type="button" class="pw-eye" data-pw-toggle aria-label="แสดงรหัสผ่าน"></button></span></label>
+                    <div class="captcha" id="login-captcha" hidden></div>
+                    <p class="form-error" id="login-error" role="alert"></p>
+                    <button class="btn primary block lg auth-submit" type="submit">เข้าสู่ระบบ</button>
+                    <p class="auth-switch">ยังไม่มีบัญชี? <button type="button" class="linkish" data-auth-tab="register">สมัครสมาชิก</button></p>
+                </form>
+                <form id="register-form" class="auth-form" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+                    <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.\-]{3,32}" aria-describedby="rg-user-hint">
+                        <span class="hint" id="rg-user-hint">3–32 ตัว ใช้ a–z, 0–9, จุด ขีดล่าง หรือขีดกลาง</span></label>
+                    <label>รหัสผ่าน<span class="pw-field"><input name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="rg-pass-hint">
+                        <button type="button" class="pw-eye" data-pw-toggle aria-label="แสดงรหัสผ่าน"></button></span>
+                        <span class="hint" id="rg-pass-hint">อย่างน้อย 8 ตัวอักษร</span></label>
+                    <label>ยืนยันรหัสผ่าน<input name="confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+                    <label><span>ช่องทางติดต่อ <span class="opt">(ไม่บังคับ)</span></span><input name="contact" maxlength="80" placeholder="LINE ID หรือเบอร์โทร" autocomplete="off"></label>
+                    <div class="captcha" id="register-captcha" hidden></div>
+                    <p class="form-error" id="register-error" role="alert"></p>
+                    <p class="auth-note" id="register-note" hidden></p>
+                    <button class="btn primary block lg auth-submit" type="submit">สมัครสมาชิก</button>
+                    <p class="auth-switch">มีบัญชีอยู่แล้ว? <button type="button" class="linkish" data-auth-tab="login">เข้าสู่ระบบ</button></p>
+                </form>
+                <div class="auth-closed" id="register-closed" hidden>ปิดรับสมัครสมาชิกชั่วคราว หากต้องการใช้งาน กรุณาติดต่อแอดมิน</div>
+            </div>
+            <p class="auth-foot" id="auth-support"></p>
+        </div>
+    </section>
+
+    <!-- Application -->
+    <div id="app-view" class="shell" hidden>
+        <aside class="sidebar" aria-label="เมนูหลัก">
+            <div class="side-brand"><div class="logo-mark">FF</div><div><b class="site-name">FF Panels</b></div></div>
+            <nav class="side-nav" id="nav"></nav>
+            <div class="side-foot">
+                <div class="live" id="live-status"><i></i><span>กำลังเชื่อมต่อ…</span></div>
+            </div>
+        </aside>
+        <div class="main-col">
+            <header class="topbar">
+                <button class="drawer-btn" id="drawer-btn" type="button" aria-controls="bo-drawer" aria-expanded="false" aria-label="เมนูหลังบ้าน"></button>
+                <div class="logo-mark sm">FF</div>
+                <div class="top-brand"><div class="logo-mark">FF</div><b class="site-name">FF Panels</b></div>
+                <h1 id="page-title">แดชบอร์ด</h1>
+                <nav class="top-nav" id="top-nav" aria-label="เมนูหลัก"></nav>
+                <div class="live mobile-only" id="live-status-m"><i></i></div>
+                <div class="top-actions" id="top-actions"></div>
+                <button class="theme-btn" id="theme-btn" type="button"></button>
+                <button class="pf-btn" id="pf-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pf-menu">
+                    <span class="avatar sm" id="pf-avatar"></span><span class="pf-name" id="pf-name"></span><span class="pf-chev" id="pf-chev" aria-hidden="true"></span>
+                </button>
+            </header>
+            <main id="main">
+                <div id="maint-bar" class="maint-bar" role="status" hidden></div>
+                <div id="scopebar" class="scopebar" hidden></div>
+                <section data-view="admin" class="view" hidden></section>
+                <section data-view="dashboard" class="view"></section>
+                <section data-view="panels" class="view" hidden></section>
+                <section data-view="accounts" class="view" hidden></section>
+                <section data-view="import" class="view" hidden></section>
+                <section data-view="create" class="view" hidden></section>
+                <section data-view="store" class="view" hidden></section>
+                <section data-view="profile" class="view" hidden></section>
+                <section data-view="backoffice" class="view" hidden></section>
+                <section data-view="journal" class="view" hidden></section>
+                <section data-view="server" class="view" hidden></section>
+                <section id="maint-view" class="maint-view" aria-live="polite" hidden></section>
+            </main>
+        </div>
+        <nav class="bottom-nav" id="bottom-nav" aria-label="เมนูหลัก"></nav>
+        <!-- หลังบ้านบนมือถือ : ลิ้นชักเมนู (แทนแถบล่างของหน้าบ้าน) -->
+        <div class="bo-drawer-wrap" id="bo-drawer" hidden><div class="bo-drawer-backdrop" data-drawer-close></div>
+            <aside class="bo-drawer" aria-label="เมนูหลังบ้าน"></aside></div>
+    </div>
+
+    <div id="pf-menu" class="pf-menu" role="menu" aria-labelledby="pf-btn" hidden></div>
+    <div id="dd-menu" class="dd-menu" role="menu" hidden></div>
+    <div id="more-sheet" class="more-sheet" hidden></div>
+    <div id="modal-root"></div>
+    <div id="toasts" aria-live="polite"></div>
+    <script src="/static/app.js?v=1793119347"></script>
+    <script src="/static/app-shop.js?v=1793119347"></script>
+</body>
+</html>

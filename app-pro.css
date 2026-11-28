@@ -1,0 +1,318 @@
+/* ============================================================
+   FF Panels — couche de design « pit wall » (chargée APRÈS app.css)
+   Pour revenir à l'ancien rendu : retirer la balise <link … app-pro.css> de index.html.
+
+   Principes
+   - La couleur porte un état : vert = en jeu / en marche, bleu = terminé, orange = attente / alerte,
+     rouge = erreur / arrêt. Tout le reste est neutre (graphite).
+   - L'or (couleur Booyah) = action principale, sélection, focus. Une seule action dorée par zone.
+   - Surfaces plates : la hiérarchie vient des bordures et de l'espacement, pas des ombres ni des dégradés.
+   - Élément fort unique : la barre d'état des comptes d'un panel (qbar) + le liseré d'état des cartes.
+   - Libellés en casse normale (pas de petites capitales espacées), chiffres tabulaires.
+   ============================================================ */
+
+/* ---------- jetons : clair ---------- */
+:root {
+    --bg: #f1f3f4;
+    --bg-2: #e8ecee;
+    --card: #ffffff;
+    --card-2: #f5f7f8;
+    --card-3: #e5eaed;
+    --line: rgba(17, 30, 40, .09);
+    --line-2: rgba(17, 30, 40, .18);
+    --text: #13202a;
+    --muted: #4a5a65;
+    --faint: #788690;
+    --accent-rgb: 217 154 30;
+    --gold: #e0a020;
+    --gold-2: #f2b53f;
+    --gold-ink: #8a5a00;
+    --on-gold: #1f1503;
+    --gold-bg: rgb(var(--accent-rgb) / .12);
+    --green: #138a55;
+    --green-2: #0f7447;
+    --green-bg: rgba(19, 138, 85, .1);
+    --amber: #c4520a;
+    --amber-bg: rgba(196, 82, 10, .1);
+    --red: #cf353b;
+    --red-bg: rgba(207, 53, 59, .09);
+    --blue: #1d6bcc;
+    --blue-bg: rgba(29, 107, 204, .1);
+    --violet: #6a4cd3;
+    --violet-bg: rgba(106, 76, 211, .1);
+    --cyan: #08839a;
+    --banned: #8e1f26;
+    --r: 12px;
+    --r-sm: 8px;
+    --shadow-sm: 0 1px 2px rgba(17, 30, 40, .06);
+    --shadow-md: 0 8px 22px rgba(17, 30, 40, .09);
+    --shadow-lg: 0 22px 54px rgba(17, 30, 40, .2);
+    --glow: 0 0 0 3px rgb(var(--accent-rgb) / .28);
+    --glass: var(--bg);
+    --glass-2: var(--card);
+    --backdrop: rgba(17, 30, 40, .45);
+    --q-muted: #c7d0d6;
+}
+
+/* ---------- jetons : sombre (par défaut) ---------- */
+:root[data-theme="dark"] {
+    --bg: #161a1f;
+    --bg-2: #111418;
+    --card: #1c2127;
+    --card-2: #222830;
+    --card-3: #2c333c;
+    --line: rgba(220, 230, 240, .075);
+    --line-2: rgba(220, 230, 240, .16);
+    --text: #e9edf0;
+    --muted: #a6b0b9;
+    --faint: #6f7a85;
+    --accent-rgb: 245 184 61;
+    --gold: #f5b83d;
+    --gold-2: #ffca62;
+    --gold-ink: #f7c768;
+    --on-gold: #241904;
+    --gold-bg: rgb(var(--accent-rgb) / .12);
+    --green: #3ddc97;
+    --green-2: #2cc282;
+    --green-bg: rgba(61, 220, 151, .12);
+    --amber: #ff8a3d;
+    --amber-bg: rgba(255, 138, 61, .13);
+    --red: #ff5d62;
+    --red-bg: rgba(255, 93, 98, .12);
+    --blue: #6cb6ff;
+    --blue-bg: rgba(108, 182, 255, .12);
+    --violet: #b49cff;
+    --violet-bg: rgba(180, 156, 255, .12);
+    --cyan: #4fd1e0;
+    --banned: #c2414a;
+    --shadow-sm: none;
+    --shadow-md: 0 10px 26px rgba(0, 0, 0, .38);
+    --shadow-lg: 0 26px 64px rgba(0, 0, 0, .58);
+    --glass: var(--bg);
+    --glass-2: var(--card);
+    --backdrop: rgba(6, 8, 11, .64);
+    --q-muted: #3b434d;
+}
+
+/* ---------- base ---------- */
+body { font-size: 14px; line-height: 1.55; }
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.012em; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+::selection { background: rgb(var(--accent-rgb) / .32); }
+a { color: var(--gold-ink); }
+.view { animation: view-in .18s ease-out; }
+@keyframes view-in { from { opacity: 0; } }
+
+/* ---------- marque ---------- */
+.logo-mark { border: 0; border-radius: 10px; background: var(--gold); color: var(--on-gold); box-shadow: none;
+    font: 800 14px/1 var(--sans); letter-spacing: -.02em; }
+.logo-mark.sm { border-radius: 8px; }
+.boot-bar { height: 2px; border-radius: 2px; }
+
+/* ---------- boutons : neutre par défaut, or = action principale, rouge = arrêter / supprimer ---------- */
+.btn { height: 36px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--card);
+    color: var(--text); font: 600 13.5px/1 var(--sans); }
+:root[data-theme="dark"] .btn { background: var(--card-2); }
+.btn .ic { color: var(--muted); }
+.btn:hover { background: var(--card-2); border-color: var(--faint); }
+:root[data-theme="dark"] .btn:hover { background: var(--card-3); }
+.btn:hover .ic { color: var(--text); }
+.btn:active { transform: translateY(1px); }
+.btn.primary, .btn.soft-green,
+:root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .btn.soft-green {
+    background: var(--gold); border-color: var(--gold); color: var(--on-gold); box-shadow: none; }
+.btn.primary .ic, .btn.soft-green .ic { color: var(--on-gold); }
+.btn.primary:hover, .btn.soft-green:hover,
+:root[data-theme="dark"] .btn.primary:hover, :root[data-theme="dark"] .btn.soft-green:hover {
+    background: var(--gold-2); border-color: var(--gold-2); box-shadow: none; }
+.btn.primary:active, .btn.soft-green:active,
+:root[data-theme="dark"] .btn.primary:active, :root[data-theme="dark"] .btn.soft-green:active { background: var(--gold); }
+.btn.danger, :root[data-theme="dark"] .btn.danger { background: transparent; border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
+.btn.danger .ic { color: var(--red); }
+.btn.danger:hover, :root[data-theme="dark"] .btn.danger:hover { background: var(--red-bg); border-color: var(--red); }
+.btn.amber { border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold-ink); }
+.btn.amber .ic { color: var(--gold-ink); }
+.btn.amber:hover { background: var(--gold-bg); border-color: var(--gold); }
+.btn.ghost, :root[data-theme="dark"] .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover, :root[data-theme="dark"] .btn.ghost:hover { background: var(--card-2); color: var(--text); border-color: transparent; }
+.btn.ghost[aria-pressed="true"] { background: var(--gold-bg); border-color: transparent; color: var(--gold-ink); }
+.btn.ghost[aria-pressed="true"] .ic { color: var(--gold-ink); }
+a.btn { color: var(--text); }
+
+/* ---------- formulaires ---------- */
+input, select, textarea { background: var(--card); border-color: var(--line-2); border-radius: var(--r-sm); }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background: var(--card-2); }
+input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: var(--glow); }
+label { color: var(--muted); font-weight: 500; }
+.fieldset { border-radius: var(--r); }
+.fieldset legend { font-weight: 700; }
+.settings-summary { background: var(--card-2); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); }
+.settings-summary > .ic { color: var(--gold-ink); }
+.meaning { color: var(--gold-ink); }
+
+/* ---------- connexion ---------- */
+.login-wrap { background: var(--bg); }
+.login-card { border: 1px solid var(--line); border-radius: 14px; padding: 32px 28px; box-shadow: var(--shadow-md); animation: none; }
+.login-brand { border-bottom: 0; padding-bottom: 6px; }
+.login-brand b { font-weight: 800; }
+
+/* ---------- structure : rail latéral plus sombre que la zone de travail ---------- */
+@media (min-width: 961px) { .shell { grid-template-columns: 232px 1fr; } }
+.sidebar { background: var(--bg-2); border-right: 1px solid var(--line); padding: 18px 12px 12px; gap: 4px; }
+.side-brand { border-bottom: 0; padding: 4px 8px 18px; margin-bottom: 4px; }
+.side-brand b { font-weight: 800; letter-spacing: -.015em; }
+.side-nav { gap: 2px; }
+.nav-item { height: 38px; padding: 0 12px; border-radius: var(--r-sm); color: var(--muted); font-weight: 600; }
+.nav-item .ic { color: var(--faint); }
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item:hover .ic { color: var(--muted); }
+.nav-item.active { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.nav-item.active::before { left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+.nav-item.active .ic { color: var(--gold-ink); }
+.nav-item .count { font-weight: 600; color: var(--faint); }
+.side-foot { border-top: 1px solid var(--line); }
+.me:hover { background: var(--card); }
+.topbar { min-height: 64px; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.topbar h1 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+main { max-width: 1480px; }
+.view > * + * { margin-top: 20px; }
+
+/* avatars : pastels en clair, tons profonds en sombre */
+:root[data-theme="dark"] .avatar { background: hsl(var(--h, 250) 30% 22%); color: hsl(var(--h, 250) 75% 80%); border-color: hsl(var(--h, 250) 25% 32%); }
+
+/* ---------- surfaces ---------- */
+.card, .plist, .table-wrap, .kpis, .log { border-radius: var(--r); border-color: var(--line); box-shadow: var(--shadow-sm); }
+.card-head h3, .section-head h2 { font-weight: 700; }
+
+/* pastilles d'état : fond teinté, pas de contour */
+.pill { height: 22px; padding: 0 8px; border-radius: 6px; border: 0; background: var(--card-3); color: var(--muted); font-size: 12px; font-weight: 600; }
+.pill.green { color: var(--green); background: var(--green-bg); }
+.pill.amber { color: var(--amber); background: var(--amber-bg); }
+.pill.red { color: var(--red); background: var(--red-bg); }
+.pill.blue { color: var(--blue); background: var(--blue-bg); }
+.pill.violet { color: var(--violet); background: var(--violet-bg); }
+.chip { border-radius: 6px; border-color: var(--line); background: var(--card-2); color: var(--muted); }
+.chip b { font-weight: 700; }
+a.chip:hover { border-color: var(--gold); }
+
+/* sélecteur segmenté */
+.seg { padding: 3px; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; }
+.seg button { border-radius: 7px; font-weight: 600; color: var(--muted); }
+.seg button.active { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--line-2), var(--shadow-sm); }
+:root[data-theme="dark"] .seg button.active { background: var(--card-3); box-shadow: none; }
+.seg button.active .n { color: var(--gold-ink); font-weight: 700; }
+
+/* onglets (fenêtres) */
+.tabs button { font-weight: 600; border-bottom-width: 2px; }
+.tabs button.active { border-bottom-color: var(--gold); }
+
+/* ---------- KPI ---------- */
+.kpi { align-items: flex-start; }
+@media (min-width: 641px) { .kpi { padding: 18px 20px; } }
+.kpi-ic { width: 34px; height: 34px; border-radius: 9px; border: 0; background: color-mix(in srgb, currentColor 14%, transparent); }
+.kpi .v { font: 800 24px/1.15 var(--sans); letter-spacing: -.015em; }
+.kpi .l { color: var(--text); font-weight: 600; font-size: 13px; }
+
+/* ---------- barre d'état des comptes : l'élément fort de l'interface ---------- */
+.qbar { height: 10px; gap: 3px; border-radius: 4px; background: transparent; }
+.qbar span { border-radius: 3px; min-width: 4px; }
+.qlegend { gap: 6px 16px; font-size: 12.5px; margin-top: 10px; }
+.qlegend i { width: 9px; height: 9px; border-radius: 3px; }
+.qlegend b { font-weight: 700; }
+.q-pending { background: var(--faint); } .q-active { background: var(--green); } .q-completed { background: var(--blue); }
+.q-failed { background: var(--red); } .q-stopped { background: var(--amber); } .q-disabled { background: var(--q-muted); }
+.q-banned { background: var(--banned); }
+
+/* ---------- cartes de panel : liseré d'état à gauche, pas d'ombre décorative ---------- */
+.pcard { border-radius: var(--r); box-shadow: var(--shadow-sm); animation: none; }
+.pcard:hover { box-shadow: var(--shadow-sm); border-color: var(--line-2); }
+/* état du panel : pastille d'état dans l'en-tête + bordure teintée (pas de bande latérale) */
+.pcard::before { display: none; }
+.pcard.st-running { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.pcard.st-finished { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); }
+.pcard-title h3 { font-weight: 800; letter-spacing: -.015em; }
+.pcard-metrics small, .pm-next small, .arow-grid small, .lvl-head small, .kv small, th {
+    text-transform: none; letter-spacing: normal; font-size: 12px; }
+.pcard-metrics b, .arow-grid b { font-weight: 700; }
+.empty { border-color: var(--line-2); border-radius: var(--r-sm); color: var(--faint); }
+
+/* ligne d'un compte en cours (tableau de bord) */
+.arow { background: var(--card-2); border-color: var(--line); border-radius: 10px; }
+.arow:hover { border-color: var(--line-2); }
+.arow.st-STALLED, .arow.st-RECONNECTING { border-color: color-mix(in srgb, var(--amber) 45%, transparent); background: var(--amber-bg); }
+.al-v { font-weight: 700; }
+.pbar span, .lvl-bar .lb-gain { background: var(--gold); }
+.lvl-bar .lb-before { background: var(--gold); opacity: .3; }
+.lvl-bar { height: 6px; }
+
+/* étiquettes de mode : neutres (le mode n'est pas un état ; rouge / vert restent réservés aux états) */
+.mode-tag, .mode-tag.m-br, .mode-tag.m-br_ranked, .mode-tag.m-br_ranked_rank, .mode-tag.m-lone_wolf, .mode-tag.m-clash_squad {
+    text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 700; border-radius: 6px;
+    color: var(--muted); border-color: var(--line-2); background: transparent; }
+.hp-tag { border-radius: 6px; border: 0; }
+
+/* noms (comptes, panels) : texte normal, l'or reste pour les actions */
+.al-name a, .arow-id a, .cell-acc a, .prow-main a, .pcard-title a, .al-name b, .prow-main b a { color: var(--text); }
+.al-name a:hover, .arow-id a:hover, .cell-acc a:hover, .prow-main a:hover, .pcard-title a:hover { color: var(--gold-ink); text-decoration: none; }
+.arow-sub .timer { color: var(--muted); }
+.arow-sub .timer .ic { color: var(--faint); }
+.lvl-head > span, .al-lvl-head > span, .lvl-foot b, .al-lvl-head small b, .lvl-head small b { color: var(--text); }
+.arow-foot .ok.speed { color: var(--text); }
+.arow-foot .ok.speed .ic { color: var(--faint); }
+
+/* ---------- liste de gestion des panels ---------- */
+.prow:hover { background: var(--card-2); }
+.prow-main b { font-weight: 700; }
+.stepper { border-radius: var(--r-sm); }
+
+/* ---------- tableaux ---------- */
+th { color: var(--muted); font-weight: 600; background: var(--card-2); border-bottom: 1px solid var(--line); }
+td { border-bottom-color: var(--line); }
+tbody tr:hover { background: var(--card-2); }
+.cell-acc b { font-weight: 700; }
+.idchip { border-radius: 6px; background: var(--card-2); border-color: var(--line); }
+.idchip:hover { border-color: var(--gold); }
+
+/* ---------- bandeaux ---------- */
+.scopebar { background: var(--card); border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); }
+.scopebar > .ic { color: var(--gold-ink); }
+.banner > .ic { color: var(--gold-ink); }
+.notice { border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+.bulkbar { border-color: var(--gold); background: var(--card); backdrop-filter: none; }
+.dropzone { border-radius: var(--r); }
+.dropzone .ic { color: var(--gold-ink); }
+
+/* ---------- fenêtres, notifications ---------- */
+.modal { border: 1px solid var(--line); border-radius: 14px; animation: modal-in .22s ease-out; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px); } }
+.modal-head { border-bottom-color: var(--line); }
+.modal-head h2 { font-weight: 800; letter-spacing: -.015em; }
+.modal-backdrop { backdrop-filter: none; }
+.toast { border-radius: 10px; }
+
+/* ---------- graphiques serveur ---------- */
+.srv-area { opacity: .1; }
+.srv-chart-vals b { font-weight: 800; }
+
+/* ---------- mobile ---------- */
+@media (max-width: 960px) {
+    .bottom-nav { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .bottom-nav button.active { color: var(--gold-ink); }
+    .bottom-nav button.active::before { top: -6px; left: 32%; right: 32%; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+    .modal, .modal.wide { border-radius: 14px 14px 0 0; }
+}
+@media (max-width: 640px) {
+    .topbar h1 { font-size: 18px; }
+    .kpi-ic { width: 30px; height: 30px; }
+    .kpi .v { font-size: 20px; }
+    .pcard-title h3 { font-size: 18px; }
+    /* liste des panels : nom + état, puis compteurs, puis actions sur toute la largeur (rien ne déborde) */
+    .prow { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; }
+    .prow-stats { grid-column: 1 / -1; grid-row: auto; }
+    .prow-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+}
+/* ligne d'un compte étroite : matchs + EXP côte à côte, progression du niveau sur toute la largeur */
+@container (max-width: 440px) {
+    .al-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .al-lvl { grid-column: 1 / -1; }
+}
